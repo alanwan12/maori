@@ -1,0 +1,15 @@
+[Unit]
+Description=Maori Game Server
+After=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/work/MultiplayerMaori/server
+ExecStart=npx nodemon server.js -c ${WorkingDirectory}
+RestartForceExitStatus=100
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

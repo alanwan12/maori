@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Play the traditional Maori Board Game online or locally. Re-engineered client-server network play with high-fidelity graphics, rich aesthetics, and intuitive controls.">
+    <title>Māori Board Game | Traditional Polynesian Strategy</title>
+    
+    <!-- Premium Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.2.0/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/p5@latest/lib/p5.js"></script>
+    <script src="maori.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>MĀORI</h1>
+        <div class="subtitle">An Oceanic Journey of Discovery, Strategy, and Tribal Dominance</div>
+    </header>
+
+    <main class="dashboard">
+        <!-- Local Game Card -->
+        <section class="card" aria-labelledby="local-lobby-title">
+            <div>
+                <h2 class="card-title" id="local-lobby-title">
+                    <span style="font-size: 1.4rem;">🗿</span> Local Lobby
+                </h2>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="inputNumberOfPlayers">Players:</label>
+                        <input name="input" type="number" value="2" min="2" max="5" id="inputNumberOfPlayers">
+                    </div>
+                    <div class="form-group">
+                        <label for="firstPlayer">First Player:</label>
+                        <select onchange="selectFirstPlayer()" name="firstPlayer" id="firstPlayer"></select>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 1.5rem;">
+                <button onclick="createLocalGame()" class="btn-secondary" style="width: 100%;">
+                    New Local Game
+                </button>
+            </div>
+        </section>
+
+        <!-- Online Lobby Card -->
+        <section class="card" aria-labelledby="online-lobby-title">
+            <div>
+                <h2 class="card-title" id="online-lobby-title">
+                    <span style="font-size: 1.4rem;">🌐</span> Online Lobby
+                </h2>
+                <div class="card-body">
+                    <div class="form-group">
+                        <input name="input" type="text" id="inputName" placeholder="Enter Nickname" style="width: 100%;">
+                        <button onclick="namePlayer()" style="width: 100%;">
+                            Set Nickname
+                        </button>
+                    </div>
+                    
+                    <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button onclick="createOnlineGame()" class="btn-secondary" style="width: 100%;">
+                            Create Online Room
+                        </button>
+                        <div class="info-section" style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem;">
+                            <p1 name="Room ID Description" id="roomIdDescription"></p1>
+                            <p name="Room ID" id="roomId"></p>
+                        </div>
+                    </div>
+
+                    <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <input name="input" type="text" id="input" placeholder="Enter Room ID" style="width: 100%;">
+                        <button onclick="joinGame()" style="width: 100%;">
+                            Join Online Game
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <button onclick="newOnlineGame()" class="btn-secondary" style="width: 100%;">
+                    Reset Online Game
+                </button>
+                <div class="info-section guide-box" style="padding: 0.5rem 0.75rem; font-size: 0.85rem;">
+                    <p1 name="Rejoin Code Description" id="rejoinCodeDescription"></p1>
+                    <p name="Rejoin Code" id="rejoinCode"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Game Controls & Guide Card -->
+        <section class="card" aria-labelledby="game-controls-title">
+            <div>
+                <h2 class="card-title" id="game-controls-title">
+                    <span style="font-size: 1.4rem;">🕹️</span> Turn Controls
+                </h2>
+                <div class="card-body">
+                    <div class="info-section guide-box" style="min-height: 80px; display: flex; align-items: center; justify-content: center; text-align: center;">
+                        <p2 name="Game Guide" id="guide">Place the ship by clicking where you want to put it around the tile matrix.</p2>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                <div class="button-grid-3">
+                    <button onclick="confirmMove()" class="btn-coral">
+                        Confirm Move
+                    </button>
+                    <button onclick="rotateTileCC()" class="btn-secondary" aria-label="Rotate Counter Clockwise">
+                        &#8630;
+                    </button>
+                    <button onclick="rotateTileC()" class="btn-secondary" aria-label="Rotate Clockwise">
+                        &#8631;
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Canvas Stage -->
+    <section class="canvas-section">
+        <div id="canvas-holder"></div>
+    </section>
+
+    <!-- Footer / Rules -->
+    <footer>
+        <div>
+            <a href="Maori_Game.pdf" target="_blank" class="rules-link">
+                <span>📖</span> Read Game Rules (PDF)
+            </a>
+        </div>
+        <div class="timestamp">
+            Last updated: <script>document.write(document.lastModified);</script>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "maori-board-game",
+  "version": "1.0.0",
+  "description": "A high-fidelity implementation of the traditional Maori Board Game with local hotseat and networked online multiplayer modes.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "npx nodemon server.js"
+  },
+  "keywords": [
+    "maori",
+    "board-game",
+    "p5js",
+    "socket.io",
+    "multiplayer"
+  ],
+  "author": "Spring Zhang",
+  "license": "MIT",
+  "dependencies": {
+    "minimist": "^1.2.8",
+    "socket.io": "^4.7.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

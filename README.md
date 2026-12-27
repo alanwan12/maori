@@ -1,17 +1,15 @@
 # 🌊 Māori Board Game
 
-An elegant, high-fidelity, web-based implementation of the traditional **Māori Board Game**, combining local "hotseat" multiplayer and real-time online play over a local network.
-
-This codebase contains a clean, complete, and search-optimized copy of the client-side game interface and the Node.js Socket.io server retrieved directly from the Raspberry Pi server deployment.
+A web-based implementation of the traditional **Māori Board Game**, combining local "hotseat" multiplayer and real-time online play over a local network. The client is a p5.js canvas page (`maori.html` + `maori.js`) and the online server is a small Node.js + Socket.io program (`server.js`). The author's deployment target was a Raspberry Pi running the Socket.io server as a systemd service (see `maori-game.service`).
 
 ---
 
 ## 🎮 Features
-- **Modern Responsive Dashboard**: A beautiful, dark oceanic user interface inspired by Polynesian art and culture, complete with glassmorphic dashboards, soft teals, coral highlights, and premium hover animations.
-- **Robust Local Play**: Hotseat play supporting 2 to 5 players with customizable player orders.
-- **Real-Time Network Multiplayer**: Instant online lobby creation with unique Room IDs, dynamic player connection management, automatic spectator transitions for in-progress games, and reconnection support (via Rejoin Codes).
-- **Interactive Guides**: A responsive live instruction box that guides players step-by-step through their moves (e.g. ship movement, tile selection, rotation, placing, or discarding).
-- **Complete Rules**: Instant access to the official game rules PDF.
+- **Dashboard UI**: A dark, teal/coral themed page (`style.css`) with a Local Lobby card, an Online Lobby card and a Turn Controls card above the game canvas.
+- **Local Play**: Hotseat play for 2 to 5 players (the Players input is limited to 2-5), with a selectable first player.
+- **Online Multiplayer**: Create an online room (identified by a Room ID), join by entering a Room ID, set a nickname, and rejoin after a disconnect with a Rejoin Code (shown on the page when a player drops). A client that joins a game already in progress is switched to spectating. The server allows at most 5 players per room, and closes a room after 120 minutes with no game-state updates.
+- **Turn guide**: An instruction box (`#guide`) shows what to do next (for example, "Place the ship by clicking the squares around the tile matrix"). Moves are made by clicking on the canvas; the page has **Confirm Move** and rotate counter-clockwise / clockwise buttons, plus a **Reset Online Game** button in the Online Lobby.
+- **Rules**: The footer links to `Maori_Game.pdf` (the rules document included in this repo).
 
 ---
 
@@ -19,12 +17,13 @@ This codebase contains a clean, complete, and search-optimized copy of the clien
 
 ```bash
 Maori_BoardGame/
-├── island_tiles_1/          # Directory containing all visual tile graphics
-├── style.css                # Premium custom dark/teal Maori-inspired CSS stylesheet
-├── maori.html               # Main search-optimized visual client index
+├── island_tiles_1/          # Tile graphics actually loaded by maori.js (all tiles listed in maori.js are present)
+├── island_tiles/            # Older prototype (see "Status" below); not used by maori.html
+├── style.css                # Page stylesheet
+├── maori.html               # Main client page (lobbies, controls, canvas holder)
 ├── maori.js                 # Complete client-side game state, p5.js canvas render & animations
 ├── server.js                # Node.js WebSocket game coordinator server using Socket.io
-├── Maori_Game.pdf           # Official board game rules and scoring details
+├── Maori_Game.pdf           # Board game rules document
 ├── default_tile.png         # Neutral/empty board space tile
 ├── playerboard.png          # Visual base board image for each player's island grid
 ├── shell.png                # Resource representation for scoring / shell counts
@@ -32,22 +31,27 @@ Maori_BoardGame/
 ├── ship_neutral90.png       # Ship icon rotated (90 deg)
 ├── ship_neutral-90.png      # Ship icon rotated (-90 deg)
 ├── tile_backside.jpg        # Draw pile card backside graphic
-├── package.json             # Server dependency config and execution scripts
-└── .gitignore               # Standard git exclusions (node_modules, OS caches)
+├── package.json             # Server dependency config and execution scripts (socket.io, minimist; nodemon for dev)
+├── package-lock.json        # npm lockfile
+├── start_servers.sh         # Linux/macOS launcher (npm install, then node server.js + python http.server 8080)
+├── start_servers.bat        # Windows launcher (same steps, in two Command Prompt windows)
+├── maori-game.service       # systemd unit file for the Raspberry Pi deployment
+└── .gitignore               # Git exclusions (node_modules, OS files, logs, .env files)
 ```
 
 ---
 
 ## 🛠️ Technology Stack
 1. **Client Interface**:
-   - **Structure**: Semantic HTML5 & SEO-optimized elements.
-   - **Styling**: Modern, premium Vanilla CSS3 featuring custom gradients, Google fonts (`Outfit` & `Space Grotesk`), glassmorphism, responsive grids, and subtle micro-animations.
-   - **Visual Rendering**: `p5.js` canvas framework for interactive grid renderings, custom animations (ship floating, active cursor glowing, tile placements), and scoreboard calculations.
-   - **Real-Time Communications**: `socket.io-client` for network coordination.
+   - **Structure**: Plain HTML5 (`maori.html`).
+   - **Styling**: Vanilla CSS (`style.css`) with Google Fonts `Outfit` and `Space Grotesk` loaded via `@import`.
+   - **Visual Rendering**: `p5.js` (loaded from the jsDelivr CDN as `p5@latest`) draws the board, tiles and player boards on a canvas.
+   - **Real-Time Communications**: `socket.io-client` 4.2.0 loaded from the cdnjs CDN.
+   - Because the libraries and fonts come from CDNs, the page needs an internet connection to load them.
 
 2. **Network Server**:
    - **Platform**: `Node.js` runtime.
-   - **Socket Framework**: `Socket.io` server handling room bindings, P2P handshake negotiations, and broadcasting game state models.
+   - **Socket Framework**: `Socket.io` (`^4.7.2`) server in `server.js` that keeps rooms in memory, relays join/rejoin messages, and forwards each game state sent by a client to the other clients in the room. Game rules are enforced in the client (`maori.js`), not on the server. `minimist` is used for the `-u` option.
 
 ---
 
@@ -106,29 +110,29 @@ npm run dev
 The web client can be opened directly or served over HTTP. 
 
 > [!NOTE]
-> For online multiplayer to work across multiple devices on your local network, serve the folder from an HTTP web server on your host machine.
+> For online multiplayer to work across multiple devices on your local network, serve the folder from an HTTP web server on your host machine, and make sure that page's origin is allowed by the server's CORS list (see "Networking Configuration").
 
 ##### Option A: Run a Local Python Web Server (Recommended)
-In another terminal, run:
+In another terminal, from the project root, run:
 ```bash
-python -m http.server 8080
+python3 -m http.server 8080   # or: python -m http.server 8080
 ```
 Then, open your browser and navigate to:
 - `http://localhost:8080/maori.html` (on the host machine)
 - `http://<your-host-ip>:8080/maori.html` (on other devices in your local network)
 
 ##### Option B: Direct File Execution
-You can also simply double-click the `maori.html` file to play it directly in your browser. (Note: Online mode requires the server to be running on your local machine and CORS settings in `server.js` configured accordingly).
+You can open `maori.html` directly from disk, but this has not been verified. Online mode is unlikely to work that way: `server.js` only accepts the `http://...` origins in its allow-list (or the one passed with `-u`), and a page opened from `file://` is not one of them. Use Option A for online play.
 
 ---
 
 ## 📡 Networking Configuration
 
-The game uses two server components (originally hosted on a Raspberry Pi at `192.168.0.128`):
-1. **Web Server (Port `8080`)**: Serves the static HTML/JS client assets and handles files.
-2. **WebSocket Server (Port `3000`)**: Facilitates the low-latency game room state sync.
+The game uses two server components (the author's deployment used a Raspberry Pi; `192.168.0.128:8080` and `raspberrypi.local:8080` are among the origins in `server.js`):
+1. **Web Server (Port `8080`)**: Any static file server. The launcher scripts use `python -m http.server 8080`.
+2. **WebSocket Server (Port `3000`)**: `server.js` (`io.listen(3000)`); the port is hard-coded.
 
-In `server.js`, CORS configurations list specific approved origins. If you change your server's host IP address, you can configure allowed origins by passing the `-u` command-line argument when starting the server:
+Without arguments, `server.js` allows a fixed list of CORS origins: `http://localhost:8080`, `http://127.0.0.1:8080`, `http://127.0.0.1:8887`, `http://raspberrypi.local:8080`, and several hard-coded LAN IPs / dynamic-DNS hostnames from the author's network. Opening the game from any other address (for example your own LAN IP) will be rejected until you pass `-u`. `-u` takes a single origin and **replaces** that default list (the server always also allows `http://bb88.ddns.net`):
 ```bash
 node server.js -u "http://<your-custom-ip>:<port>"
 ```
@@ -143,13 +147,13 @@ let url_server = location.hostname + ":" + port_server; // Connects to socket se
 
 ## ⚙️ Running as a systemd Service on Linux (Raspberry Pi)
 
-We have successfully archived the original `maori-game.service` systemd unit file from the Raspberry Pi. This service manages the automatic startup, process monitoring, and recovery of your multiplayer server.
+`maori-game.service` is the systemd unit file from the author's Raspberry Pi deployment. It starts the multiplayer (Socket.io) server and restarts it on failure. It does not serve the static files on port 8080; that needs a separate web server.
 
 ### Service Details (`maori-game.service`)
 - **WorkingDirectory**: `/home/pi/work/MultiplayerMaori/server`
-- **User**: `pi` (runs securely as standard system user)
-- **Execution Script**: `npx nodemon server.js`
-- **Auto-Recovery**: Enabled (restarts on process failure after 5s)
+- **User**: `pi`
+- **ExecStart**: `npx nodemon server.js -c ${WorkingDirectory}` (the `-c` argument is not read by `server.js`; `nodemon` must be available to `npx`, and it is only a dev dependency in `package.json`)
+- **Auto-Recovery**: `Restart=on-failure` with `RestartSec=5s`
 
 ### How to Install on a New Linux System
 1. Copy the `maori-game.service` file to the systemd directory:
@@ -178,9 +182,11 @@ We have successfully archived the original `maori-game.service` systemd unit fil
 
 ---
 
-## 🏛️ Original Raspberry Pi Setup Details
-During our inspection of your Raspberry Pi (`192.168.0.128`), we found the following service structure:
-- **Nginx/Apache Web Server** running on port `8080` with a standard directory listing home page, serving static game files from `/var/www/html/uploads/`.
-- **PHP integration** (`upload.php` action) handling file transfers.
-- **Node.js Socket.io Server** running on port `3000`, initiated via a systemd background service (`maori-game.service`), managing network-based multiplayer rooms.
-
+## Status / Known Limitations
+- **Not verified by running**: this README was checked against the source files; the game itself was not run end to end while writing it, and there are no automated tests.
+- **Deployment details are not in the repo**: the Raspberry Pi layout (which web server serves port 8080, where files live on the Pi) cannot be confirmed from this code. Only the systemd unit and the CORS allow-list in `server.js` reflect it.
+- **CORS allow-list is hard-coded** (see "Networking Configuration"); playing from a new host or IP requires starting the server with `-u`.
+- **Server state is in memory only**: restarting the server drops all rooms. Rooms also close after 120 minutes without a game-state update.
+- **`maori-game.service` is a Pi-specific copy**: the paths and `pi` user will need editing, and its `ExecStart` runs `nodemon` rather than `npm start`.
+- **`island_tiles/` is an older prototype that does not run on its own**: its `maori.html`/`maori.js` load tile images from an `islands/` folder (and `i*.jpeg` file names) that are not in this repo. The current game uses `island_tiles_1/`.
+- `package.json` is set to `"license": "MIT"` but the repo has no LICENSE file.
